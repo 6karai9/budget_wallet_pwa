@@ -1,0 +1,2359 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Бюджет" />
+  <meta name="theme-color" content="#07090F" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Бюджет і Гаманець — iOS Web App</title>
+  <style>
+    :root {
+      --bg-base: #07090F;
+      --glow-blue: rgba(42, 74, 158, 0.42);
+      --glow-green: rgba(134, 196, 110, 0.28);
+      --card-bg: rgba(255, 255, 255, 0.065);
+      --card-border: rgba(255, 255, 255, 0.11);
+      --card-hover: rgba(255, 255, 255, 0.1);
+      --text-main: #FFFFFF;
+      --text-muted: rgba(255, 255, 255, 0.62);
+      --track: rgba(255, 255, 255, 0.14);
+      --ok: #8BD36F;
+      --warn: #FFB84D;
+      --over: #FF453A;
+      --neutral: #BFD0FF;
+      --accent: #0A84FF;
+      --planner-extra: #5E5CE6;
+      --planner-pet: #FF9F0A;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --safe-top: env(safe-area-inset-top, 16px);
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 92% 4%, var(--glow-blue) 0%, transparent 48%),
+        radial-gradient(circle at 8% 96%, var(--glow-green) 0%, transparent 48%);
+      background-attachment: fixed;
+    }
+
+    .app-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: calc(var(--safe-top) + 12px) 16px calc(var(--safe-bottom) + 92px);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .app-title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      margin: 0;
+    }
+
+    .app-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn {
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #2190ff;
+    }
+
+    .btn-danger {
+      background: rgba(255, 69, 58, 0.16);
+      color: var(--over);
+      border-color: rgba(255, 69, 58, 0.3);
+    }
+
+    .btn-success {
+      background: rgba(139, 211, 111, 0.18);
+      color: var(--ok);
+      border-color: rgba(139, 211, 111, 0.35);
+    }
+
+    .btn-warn {
+      background: rgba(253, 230, 138, 0.18);
+      color: #FDE68A;
+      border-color: rgba(253, 230, 138, 0.4);
+    }
+
+    input:not([type="checkbox"]), select {
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text-main);
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 10px 12px;
+      width: 100%;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="color"] {
+      padding: 3px;
+      height: 40px;
+      width: 52px;
+      cursor: pointer;
+    }
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .checkbox-row span {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.9);
+      line-height: 1.35;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0;
+      color: var(--text-main);
+    }
+
+    .widget-preview-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .segmented-control {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 3px;
+      border-radius: 11px;
+      margin-bottom: 12px;
+    }
+
+    .segmented-control button {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .segmented-control button.active {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .ios-widget {
+      width: 100%;
+      max-width: 420px;
+      border-radius: 26px;
+      padding: 16px 18px;
+      background:
+        radial-gradient(circle at 95% 0%, rgba(42, 74, 158, 0.58) 0%, transparent 58%),
+        radial-gradient(circle at 5% 100%, rgba(134, 196, 110, 0.40) 0%, transparent 58%),
+        #07090F;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .widget-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .widget-caption {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .widget-big-num {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      margin-top: 2px;
+    }
+
+    .widget-status {
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .segmented-bar {
+      display: flex;
+      gap: 3px;
+      height: 8px;
+      width: 100%;
+      margin: 8px 0 12px;
+      border-radius: 99px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.08);
+    }
+
+    .segmented-bar-piece {
+      height: 100%;
+      border-radius: 99px;
+      min-width: 4px;
+      transition: width 0.25s ease;
+    }
+
+    .widget-grid-medium {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 14px;
+    }
+
+    .widget-grid-large {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .w-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .w-row-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      gap: 6px;
+    }
+
+    .w-dot-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .w-label {
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .w-val {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .mini-progress {
+      height: 3.5px;
+      background: var(--track);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .mini-progress-fill {
+      height: 100%;
+      border-radius: 99px;
+    }
+
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 10px;
+    }
+
+    .cat-card {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .cat-card:hover {
+      background: var(--card-hover);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .cat-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .cat-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .cat-name {
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cat-amounts {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .planner-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 700px) {
+      .planner-grid {
+        grid-template-columns: 1fr;
+      }
+      .widget-grid-medium {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .weekday-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .weekday-pill {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .weekday-pill.selected {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .calendar-box {
+      background: linear-gradient(180deg, #10224A 0%, #0B1730 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .cal-head {
+      font-size: 11px;
+      color: #8FA3C8;
+      font-weight: 600;
+      padding-bottom: 4px;
+    }
+
+    .cal-day {
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      border-radius: 50%;
+      color: #E6ECF5;
+    }
+
+    .cal-day.trip {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(10, 132, 255, 0.5);
+    }
+
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 14px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tx-item.uncategorized {
+      border-color: rgba(253, 230, 138, 0.35);
+      background: rgba(253, 230, 138, 0.05);
+    }
+
+    .tx-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge-wallet {
+      background: rgba(139, 211, 111, 0.18);
+      color: var(--ok);
+    }
+
+    .badge-manual {
+      background: rgba(191, 208, 255, 0.15);
+      color: var(--neutral);
+    }
+
+    .pill-var {
+      display: inline-block;
+      background: rgba(10, 132, 255, 0.25);
+      border: 1px solid rgba(10, 132, 255, 0.55);
+      color: #82C4FF;
+      padding: 1px 7px;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(10, 14, 24, 0.84);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 8px calc(var(--safe-bottom) + 6px);
+      z-index: 90;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 10px;
+    }
+
+    .tab-btn svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: #121726;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      width: 100%;
+      max-width: 460px;
+      padding: 20px;
+      box-shadow: 0 24px 50px rgba(0,0,0,0.6);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .form-row {
+      margin-bottom: 13px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .code-box {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      word-break: break-all;
+      color: #9CDCFE;
+      margin: 8px 0;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(var(--safe-top) + 12px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-140px);
+      background: rgba(22, 30, 48, 0.96);
+      border: 1px solid rgba(139, 211, 111, 0.45);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+      transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+      z-index: 300;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast">Збережено</div>
+
+  <div class="app-shell">
+    <!-- HEADER -->
+    <div class="top-bar">
+      <div>
+        <h1 class="app-title" id="pageTitle">Бюджет і Витрати</h1>
+        <div class="app-subtitle">Локальний iOS Web App • v3 • ФОП-навчання в 1 тап</div>
+      </div>
+      <div class="top-actions">
+        <button class="btn" onclick="openBudgetModal()">Бюджет</button>
+        <button class="btn btn-danger" onclick="openClearModal()">Clear</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: DASHBOARD & WIDGET -->
+    <section id="tab-dashboard">
+      <div class="widget-preview-wrap">
+        <div class="segmented-control">
+          <button id="wSizeMedium" class="active" onclick="setWidgetSize('medium')">Medium віджет</button>
+          <button id="wSizeLarge" onclick="setWidgetSize('large')">Large віджет</button>
+        </div>
+        <div id="liveWidget" class="ios-widget"></div>
+      </div>
+
+      <!-- Quick block for uncategorized ("Інше") ФОП transactions right on Dashboard -->
+      <div id="uncategorizedBanner" class="card hidden" style="border-color: rgba(253, 230, 138, 0.35);">
+        <div class="section-header">
+          <h2 class="section-title" style="color: #FDE68A;">Нові оплати в «Інше» (розподіліть ФОП в 1 тап)</h2>
+        </div>
+        <div id="uncategorizedQuickList" class="tx-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">Категорії витрат та ліміти</h2>
+          <button class="btn btn-primary" onclick="openCategoryModal(null)">+ Своя категорія</button>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
+          Натисніть на будь-яку категорію, щоб додати витрату (або мінус для виправлення), змінити ліміт, назву чи колір.
+        </div>
+        <div id="categoriesGrid" class="categories-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CUSTOMIZABLE SHOPPING PLANNER -->
+    <section id="tab-planner" class="hidden">
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">Гнучкий планувальник бюджету та покупок</h2>
+          <button class="btn btn-success" onclick="syncPlannerWithMainBudget()">Взяти загальний бюджет</button>
+        </div>
+        <div class="planner-grid">
+          <div>
+            <div class="grid-2">
+              <div class="form-row">
+                <label>Бюджет планування (<span class="curr-label">грн</span>)</label>
+                <input type="text" id="plBudget" inputmode="decimal" placeholder="15000,00" oninput="savePlannerInputs()" />
+              </div>
+              <div class="form-row">
+                <label>Вартість 1 походу (<span class="curr-label">грн</span>)</label>
+                <input type="text" id="plTripCost" inputmode="decimal" placeholder="1300,00" oninput="savePlannerInputs()" />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-row">
+                <label>Кількість тижнів</label>
+                <input type="number" id="plWeeks" min="1" max="6" oninput="savePlannerInputs()" />
+              </div>
+              <div class="form-row">
+                <label>Місяць планування</label>
+                <input type="month" id="plMonth" onchange="savePlannerInputs()" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label>Дні походів за продуктами (натисніть для вибору)</label>
+              <div id="weekdayPills" class="weekday-pills"></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-row">
+                <label>Назва частки 1 (напр. Улюбленець)</label>
+                <input type="text" id="plPetLabel" maxlength="24" oninput="savePlannerInputs()" />
+              </div>
+              <div class="form-row">
+                <label>Відсоток від залишку (%)</label>
+                <input type="number" id="plPetPercent" min="0" max="100" oninput="savePlannerInputs()" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label>Назва частки 2 (решта залишку: <span id="plExtraPercentText">70</span>%)</label>
+              <input type="text" id="plExtraLabel" maxlength="24" oninput="savePlannerInputs()" />
+            </div>
+          </div>
+
+          <div>
+            <div id="plannerResultCard" class="calendar-box"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: APPLE WALLET ("ГАМАНЕЦЬ") & RULES -->
+    <section id="tab-wallet" class="hidden">
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">Історія операцій (перенесення ФОП в 1 тап)</h2>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+          Якщо незнайомий термінал або <b>ФОП</b> потрапив у «Інше», натисніть <b>«⇄ Категорія»</b> — витрата перенесеться і цей ФОП автоматично запам'ятається на майбутнє.
+        </div>
+        <div id="txList" class="tx-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">Симулятор оплати «Гаманець»</h2>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
+          Протестуйте розпізнавання магазинів або ФОП (напр. <i>ФОП Коваленко</i>, <i>OKKO</i>, <i>Нова Пошта</i>, <i>Uklon</i>):
+        </div>
+        <div class="grid-2">
+          <div class="form-row">
+            <label>Сума оплати (<span class="curr-label">грн</span>)</label>
+            <input type="text" id="simAmount" inputmode="decimal" placeholder="145,00" />
+          </div>
+          <div class="form-row">
+            <label>Магазин / Продавець (Merchant)</label>
+            <input type="text" id="simMerchant" placeholder="Напр.: ФОП Коваленко, Uklon, ОККО..." />
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="simulateWalletTap()">Провести оплату як з Apple Wallet</button>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">Як правильно підставити Суму і Продавця в «Командах»</h2>
+        </div>
+        <div style="font-size: 13px; line-height: 1.55; color: rgba(255,255,255,0.88);">
+          <b>Чому текст <code>[Сума]</code> не спрацьовує напряму:</b> якщо залишити слово в дужках як звичайний текст, iPhone передає літери <code>"[Сума]"</code> замість числа. Замість тексту в дужках потрібно вставити <b>сині змінні</b> самої автоматизації, а назву продавця закодувати для URL (щоб пробіли та кирилиця в назвах ФОП не ламали посилання):<br/><br/>
+          <b>Крок 1.</b> У «Командах» → Автоматизація → <b>Транзакція</b> → «Нова порожня автоматизація» додайте дію <b>«Кодувати URL» (URL Encode)</b>. Натисніть на поле «Текст», оберіть над клавіатурою <b>«Вхідні дані швидкої команди» (Транзакція)</b>, потім натисніть на вставлену синю плашку і у списку властивостей оберіть <b>«Продавець» (Merchant)</b>.<br/>
+          <b>Крок 2.</b> Додайте дію <b>«URL»</b>, скопіюйте базу нижче та після <code>wallet_amount=</code> вставте синю змінну <b>Транзакція → Сума (Amount)</b>, а після <code>&amp;wallet_merchant=</code> вставте змінну <b>« Кодований URL »</b> з Кроку 1.<br/>
+          <b>Крок 3.</b> Додайте дію <b>«Відкрити URL-адреси» (Open URLs)</b>.
+        </div>
+        <div class="code-box" id="shortcutUrlBox"></div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+          У «Командах» готове поле дії <b>URL</b> має виглядати так:<br/>
+          <code style="color:#fff;"><span id="shortcutVisualBase"></span>?wallet_amount=</code><span class="pill-var">Сума</span><code style="color:#fff;">&amp;wallet_merchant=</code><span class="pill-var">Кодований URL</span>
+        </div>
+        <button class="btn" onclick="copyShortcutBaseUrl()">Скопіювати чисту базу URL (до знаку =)</button>
+      </div>
+
+      <div class="card">
+        <div class="section-header" style="flex-wrap: wrap;">
+          <h2 class="section-title">Правила розпізнавання магазинів та ФОП</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-success" onclick="resetUkrainianRules()">Оновити базу України (зберегти мої ФОП)</button>
+            <button class="btn btn-primary" onclick="openRuleModal()">+ Додати правило</button>
+          </div>
+        </div>
+        <div id="rulesList" class="tx-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SETTINGS & BACKUP -->
+    <section id="tab-settings" class="hidden">
+      <div class="card">
+        <h2 class="section-title" style="margin-bottom: 14px;">Персональні налаштування</h2>
+        <div class="grid-2">
+          <div class="form-row">
+            <label>Валюта відображення</label>
+            <input type="text" id="setCurrency" maxlength="6" oninput="saveGeneralSettings()" />
+          </div>
+          <div class="form-row">
+            <label>Поріг помаранчевого попередження (%)</label>
+            <input type="number" id="setWarnPercent" min="50" max="100" oninput="saveGeneralSettings()" />
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Категорія за замовчуванням для незнайомих магазинів / ФОП</label>
+          <select id="setFallbackCat" onchange="saveGeneralSettings()"></select>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title" style="margin-bottom: 10px;">Резервна копія (Експорт / Імпорт JSON)</h2>
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">
+          Всі дані та вивчені ФОП зберігаються локально у вашому браузері.
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="btn btn-primary" onclick="exportBackup()">Завантажити JSON-бекап</button>
+          <label class="btn" style="margin: 0; cursor: pointer;">
+            Імпортувати JSON
+            <input type="file" accept=".json" style="display: none;" onchange="importBackup(event)" />
+          </label>
+          <button class="btn btn-danger" onclick="factoryReset()">Скинути до заводських</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="tab-bar">
+    <button class="tab-btn active" id="nav-dashboard" onclick="switchTab('dashboard')">
+      <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+      <span>Витрати</span>
+    </button>
+    <button class="tab-btn" id="nav-planner" onclick="switchTab('planner')">
+      <svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2zm-7 5h5v5h-5z"/></svg>
+      <span>Планувальник</span>
+    </button>
+    <button class="tab-btn" id="nav-wallet" onclick="switchTab('wallet')">
+      <svg viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14c1.1 0 2 .9 2 2v1h-9a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+      <span>Гаманець</span>
+    </button>
+    <button class="tab-btn" id="nav-settings" onclick="switchTab('settings')">
+      <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+      <span>Налаштування</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: REASSIGN TRANSACTION & REMEMBER ФОП -->
+  <div class="modal-backdrop" id="reassignModal">
+    <div class="modal-sheet">
+      <h3 style="margin: 0 0 6px;">Перенести витрату та запам'ятати ФОП</h3>
+      <div id="reassignTxInfo" style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;"></div>
+
+      <div class="form-row">
+        <label>Оберіть нову категорію</label>
+        <select id="reassignCatSelect"></select>
+      </div>
+
+      <div class="form-row">
+        <label>Назва продавця / ФОП для запам'ятовування (можна скоротити)</label>
+        <input type="text" id="reassignKeywordInput" placeholder="фоп петренко" />
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="reassignRememberCheck" checked />
+        <span><b>Запам'ятати цього продавця (ФОП)</b> — усі майбутні оплати тут автоматично потраплятимуть у вибрану категорію</span>
+      </label>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="reassignAllMatchingCheck" checked />
+        <span>Також перенести всі інші попередні операції цього продавця з категорії «Інше»</span>
+      </label>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button class="btn" onclick="closeModals()">Скасувати</button>
+        <button class="btn btn-primary" onclick="confirmReassignTransaction()">Перенести й зберегти</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CATEGORY EDIT / ADD EXPENSE -->
+  <div class="modal-backdrop" id="categoryModal">
+    <div class="modal-sheet">
+      <h3 id="catModalTitle" style="margin: 0 0 14px;">Категорія</h3>
+      <div class="form-row" id="catExpenseGroup">
+        <label>Додати витрату (або введіть з мінусом, напр. -150, для виправлення)</label>
+        <input type="text" id="catExpenseInput" inputmode="text" placeholder="Напр.: 250,50" />
+      </div>
+      <div class="form-row" id="catMerchantGroup">
+        <label>Коментар / Магазин (необов'язково)</label>
+        <input type="text" id="catMerchantInput" placeholder="Вручну" />
+      </div>
+      <div class="grid-2">
+        <div class="form-row">
+          <label>Назва категорії</label>
+          <input type="text" id="catLabelInput" maxlength="28" placeholder="Напр.: Спорт" />
+        </div>
+        <div class="form-row">
+          <label>Ліміт (0 = без ліміту)</label>
+          <input type="text" id="catLimitInput" inputmode="decimal" placeholder="3000,00" />
+        </div>
+      </div>
+      <div class="form-row" style="display:flex; align-items:center; justify-content:space-between;">
+        <div>
+          <label style="margin:0;">Колір індикатора</label>
+        </div>
+        <input type="color" id="catColorInput" value="#5B8CFF" />
+      </div>
+      <div style="display:flex; justify-content:space-between; gap:8px; margin-top:18px;">
+        <button class="btn btn-danger" id="catDeleteBtn" onclick="deleteCurrentCategory()">Видалити</button>
+        <div style="display:flex; gap:8px; margin-left:auto;">
+          <button class="btn" onclick="closeModals()">Скасувати</button>
+          <button class="btn btn-primary" onclick="saveCategoryModal()">Зберегти</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BUDGET -->
+  <div class="modal-backdrop" id="budgetModal">
+    <div class="modal-sheet">
+      <h3 style="margin: 0 0 14px;">Загальний бюджет на місяць</h3>
+      <div class="form-row">
+        <label>Сума бюджету (<span class="curr-label">грн</span>)</label>
+        <input type="text" id="mainBudgetInput" inputmode="decimal" placeholder="25000,00" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button class="btn" onclick="closeModals()">Скасувати</button>
+        <button class="btn btn-primary" onclick="saveBudgetModal()">Зберегти</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD WALLET RULE -->
+  <div class="modal-backdrop" id="ruleModal">
+    <div class="modal-sheet">
+      <h3 style="margin: 0 0 14px;">Нове правило для «Гаманця»</h3>
+      <div class="form-row">
+        <label>Ключові слова або ФОП через кому (регістр не важливий)</label>
+        <input type="text" id="ruleKeywordsInput" placeholder="фоп петренко, кав'ярня біля дому" />
+      </div>
+      <div class="form-row">
+        <label>Призначити категорію</label>
+        <select id="ruleCatSelect"></select>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button class="btn" onclick="closeModals()">Скасувати</button>
+        <button class="btn btn-primary" onclick="saveRuleModal()">Додати</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CLEAR -->
+  <div class="modal-backdrop" id="clearModal">
+    <div class="modal-sheet">
+      <h3 style="margin: 0 0 10px;">Очищення даних</h3>
+      <p style="font-size: 13px; color: var(--text-muted); margin-top: 0;">
+        Оберіть, що саме потрібно обнулити на початку нового місяця:
+      </p>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+        <button class="btn btn-primary" onclick="clearSpentOnly()">Скинути лише витрати (зберегти ліміти й вивчені ФОП)</button>
+        <button class="btn btn-danger" onclick="clearSpentAndLimits()">Скинути витрати ТА ліміти (як у віджеті Clear)</button>
+        <button class="btn" onclick="closeModals()">Скасувати</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DEFAULT STATE & INTEGER KOPECKS DOMAIN
+    // =========================================================================
+    const STORAGE_KEY = "ios_budget_wallet_state_v1";
+    const MAX_CENTS = 100000000000;
+    const RULES_VERSION = 3; // v3: окремі категорії Транспорт, Авто/АЗС, Пошта + ФОП-навчання
+
+    const MONTHS_UA = [
+      "Січень", "Лютий", "Березень", "Квітень", "Травень", "Червень",
+      "Липень", "Серпень", "Вересень", "Жовтень", "Листопад", "Грудень"
+    ];
+    const WEEKDAYS_UI = [
+      { label: "Пн", jsDay: 1 },
+      { label: "Вт", jsDay: 2 },
+      { label: "Ср", jsDay: 3 },
+      { label: "Чт", jsDay: 4 },
+      { label: "Пт", jsDay: 5 },
+      { label: "Сб", jsDay: 6 },
+      { label: "Нд", jsDay: 0 }
+    ];
+
+    function defaultNextMonthStr() {
+      const now = new Date();
+      const d = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    // =========================================================================
+    // ПОВНА БАЗА УКРАЇНСЬКИХ МЕРЕЖ (v3: окремі Авто/АЗС, Транспорт і Пошта)
+    // =========================================================================
+    function getUkrainianMarketRules() {
+      return [
+        {
+          id: "ua_for_self",
+          categoryKey: "forSelf",
+          keywords: [
+            "аптека копійка", "подорожник", "podorozhnyk", "анц", "anc", "аптека 9-1-1", "9-1-1", "apteka911",
+            "доброго дня", "add.ua", "бажаємо здоров'я", "бажаємо здоровя", "мед-сервіс", "med-service",
+            "аптека низьких цін", "шара", "аптека зі", "аптека d.s", "аптека магнолія", "фармастор",
+            "сіріус-95", "farmacia", "фармація", "біла ромашка", "пульс", "таблетки", "tabletki", "liki24",
+            "ліки", "аптека", "apteka", "pharmacy",
+            "makeup", "мейкап", "brocard", "брокард", "bomond", "бомонд", "aromateque", "ароматека",
+            "notino", "нотіно", "yves rocher", "ів роше", "l'occitane", "rituals", "рітуалс", "kiko", "inglot",
+            "сінево", "synevo", "діла", "dila", "ескулаб", "esculab", "інвітро", "invitro", "смартлаб", "smartlab",
+            "добробут", "dobrobut", "одрекс", "odrex", "інто-сана", "into-sana", "оксфорд медікал", "oxford medical",
+            "он клінік", "on clinic", "медіком", "medikom", "стоматолог", "dental", "клініка", "медичний центр",
+            "sport life", "спортлайф", "sportlife", "apollo next", "аполло", "smartass", "смартасс",
+            "фітнес", "fitness", "gym", "спортзал", "барбершоп", "barbershop", "frisor", "фрізор",
+            "салон краси", "beauty", "манікюр", "спа", "spa",
+            "книгарня є", "yakaboo", "якабу", "ксд", "клуб сімейного", "віват", "vivat", "старого лева",
+            "букля", "наш формат", "книголенд", "apple.com/bill", "itunes", "google play", "youtube",
+            "netflix", "нетфлікс", "spotify", "спотіфай", "megogo", "мегого", "sweet.tv", "київстар тб", "steam", "playstation"
+          ]
+        },
+        {
+          id: "ua_zoomarket",
+          categoryKey: "zoomarket",
+          keywords: [
+            "masterzoo", "master zoo", "мастерзоо", "мастер зоо", "zoomarket", "зоомаркет",
+            "pethouse", "петхаус", "укрзоогруп", "e-zoo", "ezoo", "е-зоо", "petslike", "петслайк", "петексперт",
+            "zoobonus", "зообонус", "zootovary", "зоотовари", "фауна", "fauna", "paw paw", "лап-усік", "лапусік",
+            "super pets", "супер петс", "елітзоо", "elitzoo", "zooalliance", "зооальянс", "bubu store",
+            "пухнасті справи", "uklon store зоо", "чотири лапи", "4 лапи", "кіт і пес", "зоосвіт", "зооуголок",
+            "ветклініка", "ветклиника", "ветеринар", "ветаптека", "vetclinic", "zoo", "зоо"
+          ]
+        },
+        {
+          id: "ua_restaurants",
+          categoryKey: "restaurants",
+          keywords: [
+            "bolt food", "болт фуд", "glovo", "глово", "loko", "локо", "bond delivery",
+            "mcdonald", "макдональдз", "макдональдс", "kfc", "кфс", "пузата хата", "puzata",
+            "lviv croissants", "львівські круасани", "круасани", "aroma kava", "арома кава",
+            "франс.уа", "frans.ua", "сімейна пекарня", "булочна", "пекарня", "bakery",
+            "мама манана", "mama manana", "чорноморка", "chornomorka", "гагарін",
+            "мафія", "mafia", "япошка", "yaposhka", "сушія", "sushiya", "суші мастер", "sushi master",
+            "osama", "осама", "ninja sushi", "ніндзя суші", "ikura", "ікура", "roll club",
+            "domino", "домінос", "celentano", "челентано", "il molino", "іль моліно", "mamamia", "мамамія",
+            "монопіца", "monopizza", "la piec", "ла п'єц", "lapiec", "iq pizza", "айкю піца", "veterano",
+            "salateira", "салатейра", "мусафір", "musafir", "хачапурі", "хінкальня", "khinkalnya",
+            "п'яна вишня", "drunk cherry", "реберня", "rebernya", "білий налив", "bilyy nalyv",
+            "бпш", "bpsh", "mushlya", "мушля", "компот", "kompot", "стейкхаус", "тавернетта",
+            "молодість", "міський ринок їжі", "idealist", "ідеаліст", "foundation coffee", "takava", "такава",
+            "one love", "milk bar", "honey", "кава", "kava", "coffee", "кофе", "кав'ярня", "кавярня",
+            "cafe", "кафе", "ресторан", "restaurant", "bistro", "бістро", "паб", "pub",
+            "pizza", "піца", "піцерія", "sushi", "суші", "burger", "бургер", "шаурма", "кебаб", "їдальня"
+          ]
+        },
+        {
+          id: "ua_groceries",
+          categoryKey: "extraGroceries",
+          keywords: [
+            "атб", "atb", "сільпо", "silpo", "фора", "fora", "novus", "новус",
+            "varus", "варус", "ашан", "auchan", "metro", "метро кеш",
+            "таврія", "tavria", "космос", "фуршет", "велмарт", "velmart", "велика кишеня",
+            "еко маркет", "еко-маркет", "eko market", "eko-market",
+            "сім23", "sim23", "сімі", "simi", "клевер сторс",
+            "коло", "kolo", "рукавичка", "rukavychka", "файно маркет", "файно", "faino",
+            "thrash", "траш", "fozzy", "фоззі", "мі маркет", "mi market", "бабак",
+            "копійка", "kopiyka", "обжора", "сантим", "santim", "два кроки", "віртус", "точка",
+            "клас", "klass", "рост", "rost", "чудо маркет", "посад", "posad", "делікат", "дигма",
+            "арсен", "arsen", "вопак", "vopak", "наш край", "nash krai", "spar", "спар", "колібріс",
+            "м'ясомаркет", "мясомаркет", "myasomarket", "київхліб", "kyivkhlib", "кулиничі",
+            "галя балувана", "galya baluvana", "мультиварка", "молоко від фермера",
+            "рошен", "roshen", "мегамаркет", "megamarket", "ультрамаркет", "ultramarket",
+            "goodwine", "гудвайн", "winestory", "okwine", "оквайн", "bad boy",
+            "море пива", "more pyva", "hop hey", "хоп хей", "пивна дума",
+            "рибний світ", "свіжина", "родинна ковбаска", "бащинський", "глобино", "ятрань",
+            "zakaz.ua", "zakaz", "maudau", "маудау", "turbo.ua", "продукти", "гастроном", "супермаркет"
+          ]
+        },
+        {
+          id: "ua_postal",
+          categoryKey: "postal",
+          keywords: [
+            // Поштові оператори та доставка посилок (перед Rozetka/маркетплейсами)
+            "нова пошта", "nova poshta", "novaposhta", "нп логістик", "новапей", "novapay",
+            "укрпошта", "ukrposhta", "meest", "міст експрес", "rozetka delivery", "dhl", "fedex", "поштомат"
+          ]
+        },
+        {
+          id: "ua_home_goods",
+          categoryKey: "homeGoods",
+          keywords: [
+            "епіцентр", "epicentr", "нова лінія", "nova liniya", "леруа", "leroy merlin", "олді", "oldi", "агромат", "agromat",
+            "jysk", "юск", "ikea", "ікеа", "аврора", "avrora", "червоний маркет", "копійочка", "офіс-центр", "канцтовари",
+            "eva", "єва", "руш", "rush", "prostor", "простор", "watsons", "ватсонс", "чистий дім", "шик і блиск",
+            "comfy", "комфі", "фокстрот", "foxtrot", "алло", "allo", "цитрус", "citrus", "ctrs",
+            "moyo", "мойо", "ельдорадо", "eldorado", "ябко", "jabko", "yabko", "istore", "ispace",
+            "техно їжак", "tehnoezh", "brain", "брейн", "telemart", "телемарт", "ktc", "ктс",
+            "rozetka", "розетка", "європлюс", "prom.ua", "пром", "olx", "олх"
+          ]
+        },
+        {
+          id: "ua_clothes",
+          categoryKey: "clothes",
+          keywords: [
+            "intertop", "інтертоп", "answear", "ансвер", "kasta", "modnakasta", "shafa", "шафа",
+            "zara", "зара", "bershka", "бершка", "pull&bear", "pull and bear", "stradivarius", "страдіваріус",
+            "massimo dutti", "oysho", "ойшо", "h&m", "reserved", "резервед", "sinsay", "сінсей",
+            "cropp", "кропп", "house", "хаус", "mohito", "мохіто", "lc waikiki", "вайкікі", "waikiki",
+            "new yorker", "нью йоркер", "colin's", "colins", "колінз", "levi's", "levis", "guess", "tommy hilfiger", "calvin klein",
+            "nike", "найк", "adidas", "адідас", "puma", "пума", "reebok", "new balance", "under armour",
+            "megasport", "мегаспорт", "marathon", "марафон", "decathlon", "декатлон", "sportmaster", "спортландія",
+            "gepur", "гепюр", "vovk", "вовк", "musthave", "мастхев", "goldi", "голді", "льонкомбінат",
+            "arber", "арбер", "voronin", "воронін", "brabrabra", "брабрабра", "jasmine", "anabel arto",
+            "welfare", "велфер", "miraton", "міратон", "estro", "естро", "humana", "хумана", "взуття", "одяг"
+          ]
+        },
+        {
+          id: "ua_utilities",
+          categoryKey: "utilities",
+          keywords: [
+            "yasno", "ясно", "дтек", "dtek", "обленерго", "oblenergo", "енергозбут", "ооек", "ooek", "київенерго",
+            "нафтогаз", "naftogaz", "газмережі", "облгаз", "київгаз", "одесагаз", "львівгаз", "харківгаз", "дніпрогаз",
+            "водоканал", "vodokanal", "інфоксводоканал", "infox", "київводоканал", "львівводоканал",
+            "теплоенерго", "теплокомуненерго", "теплопостачання", "київтеплоенерго", "жкс", "жео", "осбб",
+            "gerc", "герц", "комунал", "komunal"
+          ]
+        },
+        {
+          id: "ua_internet",
+          categoryKey: "internet",
+          keywords: [
+            "домашній інтернет", "ланет", "lanet", "тріолан", "triolan", "воля", "volia", "датагруп", "datagroup",
+            "укртелеком", "ukrtelecom", "тенет", "tenet", "сохонет", "sohonet", "вега", "vega", "фарлеп",
+            "фрегат", "fregat", "макснет", "maxnet", "копійка інтернет", "інтернет", "internet", "starlink"
+          ]
+        },
+        {
+          id: "ua_mobile",
+          categoryKey: "mobile",
+          keywords: [
+            "kyivstar", "київстар", "vodafone", "водафон", "lifecell", "лайфселл", "лайфсел",
+            "тримоб", "3mob", "інтертелеком", "intertelecom", "lycamobile"
+          ]
+        },
+        {
+          id: "ua_flowers",
+          categoryKey: "flowers",
+          keywords: [
+            "dicentra", "діцентра", "ukraflora", "украфлора", "flowers.ua", "only rose", "онлі роуз",
+            "камелія", "kamelia", "квіти", "kvity", "flower", "флористика", "florist", "букет", "buket", "троянда"
+          ]
+        },
+        {
+          id: "ua_dates",
+          categoryKey: "dates",
+          keywords: [
+            "multiplex", "мультиплекс", "планета кіно", "planeta kino", "planetakino", "оскар кіно",
+            "сінема сіті", "cinema city", "кінотеатр жовтень", "karabas", "карабас", "concert.ua",
+            "kontramarka", "контрамарка", "ticketsbox", "кіно", "cinema", "театр", "theatre",
+            "боулінг", "bowling", "більярд", "каток", "ковзанка", "квест", "quest", "музей",
+            "зоопарк", "біопарк", "дельфінарій", "немо"
+          ]
+        },
+        {
+          id: "ua_gifts",
+          categoryKey: "gifts",
+          keywords: [
+            "золотий вік", "zolotiy vik", "золота країна", "zolota kraina", "срібний вік", "укрзолото", "ukrzoloto",
+            "sova", "сова ювелір", "pandora", "пандора", "tous", "zarina", "заріна", "дека", "deka", "секунда",
+            "будинок іграшок", "bi.ua", "антошка", "antoshka", "чудо острів", "chudo ostriv", "myplay", "майплей", "panama.ua",
+            "bodo", "бодо", "giftmall", "гіфтмол", "орнер", "orner", "gifty", "гіфті", "подарун", "сувенір"
+          ]
+        },
+        {
+          id: "ua_auto",
+          categoryKey: "auto",
+          keywords: [
+            // АЗС, пальне, парковки, мийки, СТО, автозапчастини
+            "okko", "окко", "wog", "вог", "upg", "упг", "socar", "сокар", "укрнафта", "ukrnafta", "brsm", "брсм",
+            "klo", "кло", "amic", "амік", "shell", "шелл", "motto", "мотто", "авіас", "avias", "chipo", "чіпо", "bvs",
+            "азс", "пальне", "парковка", "parking", "шиномонтаж", "автомийка", "автотовари", "exist.ua", "dok.ua", "atlb", "атл", "сто"
+          ]
+        },
+        {
+          id: "ua_transport",
+          categoryKey: "transport",
+          keywords: [
+            // Таксі, залізниця, громадський транспорт, самокати
+            "uklon", "уклон", "bolt", "болт", "uber", "убер", "ontaxi", "он таксі", "opti", "опті", "таксі", "taxi",
+            "укрзалізниця", "uz.gov", "метрополітен", "київ цифровий", "міськелектротранс", "електротранс",
+            "flixbus", "busfor", "infobus", "jet", "zelectra", "bikenow", "транспорт"
+          ]
+        },
+        {
+          id: "ua_unplanned",
+          categoryKey: "unplanned",
+          keywords: [
+            // Готелі, термінові сервіси та непередбачувані витрати
+            "booking.com", "airbnb", "нотаріус", "сервісний центр", "ремонт"
+          ]
+        }
+      ];
+    }
+
+    function createDefaultState() {
+      return {
+        rulesVersion: RULES_VERSION,
+        currency: "грн",
+        warnPercent: 90,
+        widgetFamily: "medium",
+        totalBudgetCents: 2500000,
+        fallbackCategoryKey: "custom",
+        categories: [
+          { key: "gifts", label: "Подарунки", color: "#5B8CFF", spent: 0, limit: 0 },
+          { key: "utilities", label: "Комунальні", color: "#4FC3F7", spent: 0, limit: 250000 },
+          { key: "mobile", label: "Мобільний оператор", color: "#E6E26B", spent: 0, limit: 30000 },
+          { key: "internet", label: "Домашній інтернет", color: "#C0CAD8", spent: 0, limit: 30000 },
+          { key: "homeGoods", label: "Товари для дому", color: "#FF8A65", spent: 0, limit: 100000 },
+          { key: "extraGroceries", label: "Продукти екстра", color: "#5EE0C1", spent: 0, limit: 500000 },
+          { key: "transport", label: "Транспорт і Таксі", color: "#38BDF8", spent: 0, limit: 150000 },
+          { key: "auto", label: "Авто та АЗС", color: "#F97316", spent: 0, limit: 0 },
+          { key: "postal", label: "Пошта і Доставка", color: "#EF4444", spent: 0, limit: 50000 },
+          { key: "unplanned", label: "Незаплановане", color: "#B38CFF", spent: 0, limit: 150000 },
+          { key: "zoomarket", label: "Zoomarket", color: "#FFB84D", spent: 0, limit: 150000 },
+          { key: "clothes", label: "Одяг", color: "#FFD6A5", spent: 0, limit: 0 },
+          { key: "flowers", label: "Квіти", color: "#E879F9", spent: 0, limit: 0 },
+          { key: "dates", label: "Побачення", color: "#FDA4AF", spent: 0, limit: 0 },
+          { key: "restaurants", label: "Ресторани", color: "#FB923C", spent: 0, limit: 250000 },
+          { key: "forSelf", label: "Для себе", color: "#FF7AB6", spent: 0, limit: 0 },
+          { key: "custom", label: "Інше", color: "#FDE68A", spent: 0, limit: 0 }
+        ],
+        walletRules: getUkrainianMarketRules(),
+        transactions: [],
+        planner: {
+          budgetCents: 1500000,
+          costPerTripCents: 130000,
+          weeks: 4,
+          tripWeekdays: [2, 5],
+          monthStr: defaultNextMonthStr(),
+          petLabel: "Домашній улюбленець",
+          petPercent: 30,
+          extraLabel: "Додаткові витрати"
+        }
+      };
+    }
+
+    let state = loadState();
+    let editingCategoryKey = null;
+    let reassigningTxId = null;
+
+    function ensureRequiredCategories(st, addSeparatedCategories = false) {
+      if (!Array.isArray(st.categories)) return;
+      if (!st.categories.some(c => c.key === "custom")) {
+        st.categories.push({ key: "custom", label: "Інше", color: "#FDE68A", spent: 0, limit: 0 });
+      }
+      if (addSeparatedCategories) {
+        const separated = [
+          { key: "transport", label: "Транспорт і Таксі", color: "#38BDF8", spent: 0, limit: 0 },
+          { key: "auto", label: "Авто та АЗС", color: "#F97316", spent: 0, limit: 0 },
+          { key: "postal", label: "Пошта і Доставка", color: "#EF4444", spent: 0, limit: 0 }
+        ];
+        const customIdx = st.categories.findIndex(c => c.key === "custom");
+        for (const cat of separated) {
+          if (!st.categories.some(c => c.key === cat.key)) {
+            if (customIdx >= 0) st.categories.splice(customIdx, 0, cat);
+            else st.categories.push(cat);
+          }
+        }
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const merged = { ...createDefaultState(), ...parsed };
+
+        if (!merged.rulesVersion || merged.rulesVersion < RULES_VERSION) {
+          ensureRequiredCategories(merged, true);
+          const customUserRules = (merged.walletRules || []).filter(
+            r => !/^r[1-6]$/.test(r.id) && !String(r.id).startsWith("ua_")
+          );
+          merged.walletRules = [...customUserRules, ...getUkrainianMarketRules()];
+          merged.fallbackCategoryKey = "custom";
+          merged.rulesVersion = RULES_VERSION;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+        } else {
+          ensureRequiredCategories(merged, false);
+        }
+        return merged;
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function resetUkrainianRules() {
+      ensureRequiredCategories(state, true);
+      const userLearnedRules = (state.walletRules || []).filter(
+        r => !/^r[1-6]$/.test(r.id) && !String(r.id).startsWith("ua_")
+      );
+      state.walletRules = [...userLearnedRules, ...getUkrainianMarketRules()];
+      state.fallbackCategoryKey = "custom";
+      state.rulesVersion = RULES_VERSION;
+      saveState();
+      renderAll();
+      showToast("Базу України та окремі категорії оновлено (вивчені ФОП збережено)!");
+    }
+
+    // =========================================================================
+    // 2. MONEY FORMATTING & SMART WALLET PARSING
+    // =========================================================================
+    function parseAmountToCents(raw, allowNegative = false) {
+      const cleaned = String(raw ?? "")
+        .replace(/\s/g, "")
+        .replace(/[−–]/g, "-")
+        .replace(",", ".");
+      if (cleaned === "") return 0;
+      const pattern = allowNegative ? /^-?\d+(\.\d{1,2})?$/ : /^\d+(\.\d{1,2})?$/;
+      if (!pattern.test(cleaned)) return null;
+      const cents = Math.round(parseFloat(cleaned) * 100);
+      return Math.abs(cents) <= MAX_CENTS ? cents : null;
+    }
+
+    /**
+     * Розумний парсер суми з Apple Wallet / iOS Shortcuts:
+     * коректно розпізнає "150,50 ₴", "UAH 1,250.50", "1 250,00 грн", "-85.00" тощо.
+     */
+    function parseWalletAmountSmart(raw) {
+      const s = String(raw || "").trim();
+      const cleaned = s.replace(/[^0-9.,]/g, "");
+      if (!cleaned) return null;
+
+      let normalized = cleaned;
+      if (normalized.includes(",") && normalized.includes(".")) {
+        const lastComma = normalized.lastIndexOf(",");
+        const lastDot = normalized.lastIndexOf(".");
+        if (lastDot > lastComma) {
+          normalized = normalized.replace(/,/g, "");
+        } else {
+          normalized = normalized.replace(/\./g, "").replace(",", ".");
+        }
+      } else if (normalized.includes(",")) {
+        const parts = normalized.split(",");
+        if (parts.length === 2 && parts[1].length === 3) {
+          normalized = normalized.replace(/,/g, "");
+        } else {
+          normalized = normalized.replace(",", ".");
+        }
+      } else if (normalized.includes(".")) {
+        const parts = normalized.split(".");
+        if (parts.length > 2) {
+          normalized = normalized.replace(/\./g, "");
+        }
+      }
+
+      const val = parseFloat(normalized);
+      if (isNaN(val) || val <= 0) return null;
+      const cents = Math.round(val * 100);
+      return cents <= MAX_CENTS ? cents : null;
+    }
+
+    function formatMoney(cents, withCurrency = true) {
+      const neg = cents < 0 ? "-" : "";
+      const abs = Math.abs(cents);
+      const [intPart, fracPart] = (abs / 100).toFixed(2).split(".");
+      const grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      const num = `${neg}${grouped},${fracPart}`;
+      return withCurrency ? `${num} ${state.currency}` : num;
+    }
+
+    function formatShort(cents) {
+      const neg = cents < 0 ? "-" : "";
+      const abs = Math.abs(cents);
+      const [intPart, fracPart] = (abs / 100).toFixed(2).split(".");
+      const grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      return abs % 100 === 0 ? `${neg}${grouped}` : `${neg}${grouped},${fracPart}`;
+    }
+
+    function centsToInput(cents) {
+      if (!cents || cents <= 0) return "";
+      return (cents / 100).toFixed(2).replace(".", ",");
+    }
+
+    function showToast(msg, duration = 3500) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), duration);
+    }
+
+    // =========================================================================
+    // 3. РОЗУМНЕ РОЗПІЗНАВАННЯ МАГАЗИНІВ ТА ФОП
+    // =========================================================================
+    function normalizeMerchantText(raw) {
+      return String(raw || "")
+        .toLowerCase()
+        .replace(/[’`ʼ']/g, "'")
+        .replace(/[«»"()_*#]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function keywordMatchesMerchant(normalizedMerchant, rawKeyword) {
+      const kw = normalizeMerchantText(rawKeyword);
+      if (!kw) return false;
+      if (kw.length <= 3) {
+        const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const boundaryRegex = new RegExp(`(^|[^a-zа-яіїєґ0-9])${escaped}($|[^a-zа-яіїєґ0-9])`, "i");
+        return boundaryRegex.test(normalizedMerchant);
+      }
+      return normalizedMerchant.includes(kw);
+    }
+
+    function detectCategoryKey(merchant) {
+      ensureRequiredCategories(state, false);
+      const normalized = normalizeMerchantText(merchant);
+
+      if (normalized) {
+        for (const rule of state.walletRules) {
+          if (rule.keywords.some(kw => keywordMatchesMerchant(normalized, kw))) {
+            if (state.categories.some(c => c.key === rule.categoryKey)) {
+              return rule.categoryKey;
+            }
+          }
+        }
+      }
+
+      const fallbackKey = state.fallbackCategoryKey || "custom";
+      if (state.categories.some(c => c.key === fallbackKey)) {
+        return fallbackKey;
+      }
+      return "custom";
+    }
+
+    function recordWalletExpense(cents, merchantName, source = "wallet") {
+      const key = detectCategoryKey(merchantName);
+      const cat = state.categories.find(c => c.key === key);
+      if (!cat) return;
+
+      cat.spent = Math.max(0, Math.min(MAX_CENTS, cat.spent + cents));
+      state.transactions.unshift({
+        id: "tx_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        date: new Date().toISOString(),
+        merchant: merchantName || "Apple Wallet",
+        categoryKey: key,
+        amountCents: cents,
+        source
+      });
+      saveState();
+      renderAll();
+      showToast(`Гаманець: +${formatMoney(cents)} → «${cat.label}»`);
+    }
+
+    function checkUrlWalletTrigger() {
+      const params = new URLSearchParams(window.location.search);
+      if (!params.has("wallet_amount")) return;
+
+      const rawAmount = params.get("wallet_amount") || "";
+      const rawMerchant = params.get("wallet_merchant") || "Apple Wallet";
+
+      // Очищуємо URL одразу, щоб оновлення сторінки не дублювало платіж
+      const cleanUrl = window.location.origin + window.location.pathname;
+      window.history.replaceState({}, document.title, cleanUrl);
+
+      // Діагностика, якщо користувач випадково залишив текст "[Сума]" або "Сума" замість змінної Команд
+      if (!/\d/.test(rawAmount)) {
+        switchTab("wallet");
+        showToast("Увага: в «Командах» видаліть текст [Сума] і вставте синю змінну «Сума» з Транзакції!", 6500);
+        return;
+      }
+
+      const cents = parseWalletAmountSmart(rawAmount);
+      if (cents && cents > 0) {
+        const cleanMerchant = (/^\[?(продавець|merchant)\]?$/i.test(rawMerchant.trim()))
+          ? "Apple Wallet"
+          : rawMerchant.trim();
+        recordWalletExpense(cents, cleanMerchant || "Apple Wallet", "wallet");
+      }
+    }
+
+    function simulateWalletTap() {
+      const rawAmt = document.getElementById("simAmount").value;
+      const merch = document.getElementById("simMerchant").value.trim() || "Apple Pay покупка";
+      const cents = parseWalletAmountSmart(rawAmt);
+      if (!cents || cents <= 0) {
+        showToast("Введіть коректну суму оплати");
+        return;
+      }
+      recordWalletExpense(cents, merch, "wallet");
+      document.getElementById("simAmount").value = "";
+      document.getElementById("simMerchant").value = "";
+    }
+
+    // =========================================================================
+    // 4. ПЕРЕНЕСЕННЯ ТРАНЗАКЦІЇ ТА ЗАПАМ'ЯТОВУВАННЯ ФОП В 1 ТАП
+    // =========================================================================
+    function openReassignModal(txId) {
+      const tx = state.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      reassigningTxId = txId;
+
+      const currentCat = state.categories.find(c => c.key === tx.categoryKey);
+      document.getElementById("reassignTxInfo").innerHTML =
+        `Продавець: <b style="color:#fff;">${escapeHtml(tx.merchant)}</b> • Сума: <b style="color:#fff;">${formatMoney(tx.amountCents)}</b><br/>` +
+        `Зараз у категорії: <b>${escapeHtml(currentCat?.label || "Інше")}</b>`;
+
+      const selectableCats = state.categories.filter(c => c.key !== tx.categoryKey);
+      const listForDropdown = selectableCats.length > 0 ? selectableCats : state.categories;
+      document.getElementById("reassignCatSelect").innerHTML = listForDropdown.map(c =>
+        `<option value="${c.key}">${escapeHtml(c.label)}</option>`
+      ).join("");
+
+      const normMerchant = normalizeMerchantText(tx.merchant);
+      const isGenericName = !normMerchant || normMerchant === "apple wallet" || normMerchant === "ручне введення" || normMerchant === "вручну";
+      document.getElementById("reassignKeywordInput").value = isGenericName ? "" : normMerchant;
+      document.getElementById("reassignRememberCheck").checked = !isGenericName;
+      document.getElementById("reassignAllMatchingCheck").checked = !isGenericName;
+
+      document.getElementById("reassignModal").classList.add("open");
+    }
+
+    function confirmReassignTransaction() {
+      const tx = state.transactions.find(t => t.id === reassigningTxId);
+      if (!tx) return;
+
+      const targetKey = document.getElementById("reassignCatSelect").value;
+      const targetCat = state.categories.find(c => c.key === targetKey);
+      if (!targetCat) return;
+
+      const rememberMerchant = document.getElementById("reassignRememberCheck").checked;
+      const moveAllMatching = document.getElementById("reassignAllMatchingCheck").checked;
+      const keyword = normalizeMerchantText(document.getElementById("reassignKeywordInput").value);
+
+      // 1. Переносимо поточну транзакцію (та опціонально інші з "Інше" з цим самим продавцем)
+      let movedCount = 0;
+      const moveSingleTx = (item) => {
+        if (item.categoryKey === targetKey) return;
+        const oldCat = state.categories.find(c => c.key === item.categoryKey);
+        if (oldCat) {
+          oldCat.spent = Math.max(0, oldCat.spent - item.amountCents);
+        }
+        targetCat.spent = Math.max(0, Math.min(MAX_CENTS, targetCat.spent + item.amountCents));
+        item.categoryKey = targetKey;
+        movedCount++;
+      };
+
+      moveSingleTx(tx);
+
+      if (moveAllMatching && keyword) {
+        for (const otherTx of state.transactions) {
+          if (otherTx.id !== tx.id && otherTx.categoryKey === "custom") {
+            const otherNorm = normalizeMerchantText(otherTx.merchant);
+            if (otherNorm && keywordMatchesMerchant(otherNorm, keyword)) {
+              moveSingleTx(otherTx);
+            }
+          }
+        }
+      }
+
+      // 2. Запам'ятовуємо ФОП / продавця у правилах з найвищим пріоритетом
+      if (rememberMerchant && keyword) {
+        // Прибираємо це ключове слово зі старих користувацьких правил, якщо воно вже було
+        state.walletRules.forEach(r => {
+          if (!String(r.id).startsWith("ua_")) {
+            r.keywords = r.keywords.filter(k => normalizeMerchantText(k) !== keyword);
+          }
+        });
+        state.walletRules = state.walletRules.filter(r => r.keywords.length > 0);
+
+        const existingUserRule = state.walletRules.find(
+          r => r.categoryKey === targetKey && String(r.id).startsWith("fop_")
+        );
+        if (existingUserRule) {
+          if (!existingUserRule.keywords.includes(keyword)) {
+            existingUserRule.keywords.unshift(keyword);
+          }
+        } else {
+          state.walletRules.unshift({
+            id: "fop_" + Date.now(),
+            categoryKey: targetKey,
+            keywords: [keyword]
+          });
+        }
+      }
+
+      saveState();
+      closeModals();
+      renderAll();
+
+      const ruleMsg = (rememberMerchant && keyword) ? ` і запам'ятали «${keyword}»` : "";
+      showToast(`Перенесено (${movedCount}) у «${targetCat.label}»${ruleMsg}!`);
+    }
+
+    // =========================================================================
+    // 5. SHOPPING & BUDGET PLANNER LOGIC
+    // =========================================================================
+    function spreadTrips(trips, weeks) {
+      const base = Math.floor(trips / weeks);
+      const extra = trips % weeks;
+      return Array.from({ length: weeks }, (_, w) => base + (w < extra ? 1 : 0));
+    }
+
+    function daysInMonth(year, monthIndex) {
+      return new Date(year, monthIndex + 1, 0).getDate();
+    }
+
+    function daysOfWeekInMonth(year, monthIndex, jsWeekday) {
+      const res = [];
+      const total = daysInMonth(year, monthIndex);
+      for (let d = 1; d <= total; d++) {
+        if (new Date(year, monthIndex, d).getDay() === jsWeekday) res.push(d);
+      }
+      return res;
+    }
+
+    function calculateShoppingPlan() {
+      const p = state.planner;
+      const sortedWeekdays = [...p.tripWeekdays];
+      if (sortedWeekdays.length === 0 || p.budgetCents <= 0 || p.costPerTripCents <= 0) {
+        return null;
+      }
+      const maxTrips = p.weeks * sortedWeekdays.length;
+      const trips = Math.min(maxTrips, Math.floor(p.budgetCents / p.costPerTripCents));
+      if (trips === 0) return { insufficient: true };
+
+      const groceries = trips * p.costPerTripCents;
+      const remainder = p.budgetCents - groceries;
+      const pet = Math.round((remainder * p.petPercent) / 100);
+      const extra = remainder - pet;
+      const tripsPerWeek = spreadTrips(trips, p.weeks);
+
+      const [yrStr, moStr] = (p.monthStr || defaultNextMonthStr()).split("-");
+      const year = parseInt(yrStr, 10);
+      const month = parseInt(moStr, 10) - 1;
+
+      const markedDays = new Set();
+      sortedWeekdays.forEach((weekday, slot) => {
+        const matchingDays = daysOfWeekInMonth(year, month, weekday);
+        tripsPerWeek.forEach((count, weekIdx) => {
+          if (count > slot && matchingDays[weekIdx] !== undefined) {
+            markedDays.add(matchingDays[weekIdx]);
+          }
+        });
+      });
+
+      return {
+        budget: p.budgetCents,
+        trips,
+        maxTrips,
+        groceries,
+        pet,
+        extra,
+        year,
+        month,
+        markedDays
+      };
+    }
+
+    // =========================================================================
+    // 6. UI RENDERING
+    // =========================================================================
+    function levelColor(spent, limit, defaultColor) {
+      if (limit <= 0) return defaultColor;
+      if (spent > limit) return "var(--over)";
+      if (spent >= limit * (state.warnPercent / 100)) return "var(--warn)";
+      return defaultColor;
+    }
+
+    function renderWidget() {
+      const container = document.getElementById("liveWidget");
+      const isLarge = state.widgetFamily === "large";
+      const totalSpent = state.categories.reduce((s, c) => s + c.spent, 0);
+      const budget = state.totalBudgetCents;
+      const diff = budget - totalSpent;
+
+      const active = state.categories.filter(c => c.spent > 0 || c.limit > 0);
+      const overCount = active.filter(c => c.limit > 0 && c.spent > c.limit).length;
+
+      const scale = Math.max(budget, totalSpent, 1);
+      let barHtml = "";
+      if (budget > 0 || totalSpent > 0) {
+        let room = budget > 0 ? budget : totalSpent;
+        const pieces = [];
+        for (const c of active) {
+          if (c.spent <= 0) continue;
+          const part = budget > 0 ? Math.min(c.spent, room) : c.spent;
+          room -= part;
+          if (part > 0) pieces.push({ val: part, color: c.color });
+        }
+        if (budget > 0 && diff > 0) {
+          pieces.push({ val: diff, color: "var(--ok)" });
+        } else if (budget > 0 && diff < 0) {
+          pieces.push({ val: -diff, color: "var(--over)" });
+        }
+        barHtml = `<div class="segmented-bar">` +
+          pieces.map(p => `<div class="segmented-bar-piece" style="width:${Math.max(2, (p.val / scale) * 100)}%; background:${p.color};"></div>`).join("") +
+          `</div>`;
+      }
+
+      let statusHtml = "";
+      if (isLarge) {
+        if (budget > 0 && diff < 0) {
+          statusHtml = `<div class="widget-status" style="color:var(--over);">Окак • Перевищення на ${formatMoney(-diff)}</div>`;
+        } else if (overCount > 0) {
+          statusHtml = `<div class="widget-status" style="color:var(--over);">Перевищено ліміт категорій: ${overCount}</div>`;
+        } else if (budget > 0 && diff > 0) {
+          statusHtml = `<div class="widget-status" style="color:var(--ok);">Відкладені кошти: ${formatMoney(diff)}</div>`;
+        } else {
+          statusHtml = `<div class="widget-status" style="color:var(--neutral);">Усе під контролем</div>`;
+        }
+      }
+
+      const maxRows = isLarge ? 12 : 10;
+      let rows = [...active];
+      if (rows.length > maxRows) {
+        const kept = new Set([...rows].sort((a, b) => b.spent - a.spent).slice(0, maxRows - 1));
+        const hidden = rows.filter(r => !kept.has(r));
+        rows = rows.filter(r => kept.has(r));
+        rows.push({
+          key: "_rest",
+          label: `Решта (${hidden.length})`,
+          color: "#BFD0FF",
+          spent: hidden.reduce((s, i) => s + i.spent, 0),
+          limit: 0
+        });
+      }
+
+      const rowsHtml = rows.length === 0
+        ? `<div style="text-align:center; padding: 18px 8px; color: var(--text-muted); font-size: 13px;">Додайте витрати чи ліміти нижче або проведіть оплату через «Гаманець»</div>`
+        : `<div class="${isLarge ? 'widget-grid-large' : 'widget-grid-medium'}">` +
+          rows.map(r => {
+            const col = levelColor(r.spent, r.limit, "#FFFFFF");
+            const barCol = levelColor(r.spent, r.limit, r.color);
+            const valStr = r.limit > 0
+              ? `${formatShort(r.spent)} / ${formatShort(r.limit)}`
+              : formatShort(r.spent);
+            const prog = r.limit > 0 ? Math.min(100, (r.spent / r.limit) * 100) : 0;
+            return `
+              <div class="w-row">
+                <div class="w-row-line">
+                  <div class="w-dot-label">
+                    <span class="dot" style="background:${r.color};"></span>
+                    <span class="w-label">${escapeHtml(r.label)}</span>
+                  </div>
+                  <span class="w-val" style="color:${col};">${valStr}</span>
+                </div>
+                ${r.limit > 0 ? `<div class="mini-progress"><div class="mini-progress-fill" style="width:${Math.max(4, prog)}%; background:${barCol};"></div></div>` : ""}
+              </div>
+            `;
+          }).join("") +
+          `</div>`;
+
+      const rightHeader = budget > 0
+        ? `<div style="text-align:right;">
+             <div class="widget-caption">${diff >= 0 ? "Відкладені кошти" : "Окак (перевищення)"}</div>
+             <div class="widget-big-num" style="color:${diff >= 0 ? 'var(--ok)' : 'var(--over)'};">${formatMoney(Math.abs(diff))}</div>
+           </div>`
+        : "";
+
+      container.innerHTML = `
+        <div class="widget-top">
+          <div>
+            <div class="widget-caption">Витрачено${budget > 0 ? ` з ${formatShort(budget)} ${state.currency}` : ""}</div>
+            <div class="widget-big-num">${formatMoney(totalSpent)}</div>
+          </div>
+          ${rightHeader}
+        </div>
+        ${statusHtml}
+        ${barHtml}
+        ${rowsHtml}
+      `;
+    }
+
+    function renderUncategorizedBanner() {
+      const banner = document.getElementById("uncategorizedBanner");
+      const listEl = document.getElementById("uncategorizedQuickList");
+      const uncatTxs = state.transactions.filter(t => t.categoryKey === "custom" && t.source === "wallet");
+
+      if (uncatTxs.length === 0) {
+        banner.classList.add("hidden");
+        return;
+      }
+      banner.classList.remove("hidden");
+      listEl.innerHTML = uncatTxs.slice(0, 5).map(tx => `
+        <div class="tx-item uncategorized">
+          <div>
+            <div style="font-size:14px; font-weight:600;">${escapeHtml(tx.merchant)}</div>
+            <div class="tx-meta">Потрапило в «Інше» • ${formatMoney(tx.amountCents)}</div>
+          </div>
+          <button class="btn btn-warn" style="padding:7px 12px;" onclick="openReassignModal('${tx.id}')">⇄ Категорія + Запам'ятати</button>
+        </div>
+      `).join("");
+    }
+
+    function renderCategories() {
+      const grid = document.getElementById("categoriesGrid");
+      grid.innerHTML = state.categories.map(c => {
+        const textCol = levelColor(c.spent, c.limit, "#FFFFFF");
+        const barCol = levelColor(c.spent, c.limit, c.color);
+        const ratio = c.limit > 0 ? Math.min(100, (c.spent / c.limit) * 100) : 0;
+        const amounts = c.limit > 0
+          ? `${formatShort(c.spent)} / ${formatShort(c.limit)} ${state.currency}`
+          : `${formatMoney(c.spent)}`;
+
+        return `
+          <div class="cat-card" onclick="openCategoryModal('${c.key}')">
+            <div class="cat-card-top">
+              <div class="cat-name-wrap">
+                <span class="dot" style="background:${c.color}; width:10px; height:10px;"></span>
+                <span class="cat-name">${escapeHtml(c.label)}</span>
+              </div>
+              <span class="cat-amounts" style="color:${textCol};">${amounts}</span>
+            </div>
+            <div class="mini-progress" style="height:5px;">
+              <div class="mini-progress-fill" style="width:${c.limit > 0 ? Math.max(c.spent > 0 ? 4 : 0, ratio) : (c.spent > 0 ? 100 : 0)}%; background:${barCol}; opacity:${c.limit > 0 ? 1 : 0.35};"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPlanner() {
+      const p = state.planner;
+      if (document.activeElement?.id !== "plBudget") document.getElementById("plBudget").value = centsToInput(p.budgetCents);
+      if (document.activeElement?.id !== "plTripCost") document.getElementById("plTripCost").value = centsToInput(p.costPerTripCents);
+      if (document.activeElement?.id !== "plWeeks") document.getElementById("plWeeks").value = p.weeks;
+      if (document.activeElement?.id !== "plMonth") document.getElementById("plMonth").value = p.monthStr;
+      if (document.activeElement?.id !== "plPetLabel") document.getElementById("plPetLabel").value = p.petLabel;
+      if (document.activeElement?.id !== "plPetPercent") document.getElementById("plPetPercent").value = p.petPercent;
+      if (document.activeElement?.id !== "plExtraLabel") document.getElementById("plExtraLabel").value = p.extraLabel;
+      document.getElementById("plExtraPercentText").textContent = Math.max(0, 100 - (p.petPercent || 0));
+
+      const pillsEl = document.getElementById("weekdayPills");
+      pillsEl.innerHTML = WEEKDAYS_UI.map(w => {
+        const sel = p.tripWeekdays.includes(w.jsDay);
+        return `<button type="button" class="weekday-pill ${sel ? 'selected' : ''}" onclick="togglePlannerWeekday(${w.jsDay})">${w.label}</button>`;
+      }).join("");
+
+      const box = document.getElementById("plannerResultCard");
+      const plan = calculateShoppingPlan();
+      if (!plan) {
+        box.innerHTML = `<div style="color:#8FA3C8; text-align:center; padding:30px 10px;">Вкажіть суму бюджету, вартість походу та оберіть хоча б один день тижня</div>`;
+        return;
+      }
+      if (plan.insufficient) {
+        box.innerHTML = `<div style="color:var(--over); text-align:center; padding:30px 10px;">Бюджет менший за вартість одного походу в магазин</div>`;
+        return;
+      }
+
+      const gPct = (plan.groceries / plan.budget) * 100;
+      const ePct = (plan.extra / plan.budget) * 100;
+      const pPct = (plan.pet / plan.budget) * 100;
+
+      const firstJsDay = new Date(plan.year, plan.month, 1).getDay();
+      const offset = (firstJsDay + 6) % 7;
+      const totalDays = daysInMonth(plan.year, plan.month);
+      let calCells = WEEKDAYS_UI.map(w => `<div class="cal-head">${w.label}</div>`).join("");
+      for (let i = 0; i < offset; i++) calCells += `<div></div>`;
+      for (let d = 1; d <= totalDays; d++) {
+        const isTrip = plan.markedDays.has(d);
+        calCells += `<div class="cal-day ${isTrip ? 'trip' : ''}">${d}</div>`;
+      }
+
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:12px; color:#8FA3C8; font-weight:600;">${MONTHS_UA[plan.month]} ${plan.year}</span>
+          <span style="font-size:16px; font-weight:800;">${formatMoney(plan.budget)}</span>
+        </div>
+        <div class="segmented-bar" style="margin:10px 0;">
+          ${plan.groceries > 0 ? `<div class="segmented-bar-piece" style="width:${gPct}%; background:var(--accent);"></div>` : ""}
+          ${plan.extra > 0 ? `<div class="segmented-bar-piece" style="width:${ePct}%; background:var(--planner-extra);"></div>` : ""}
+          ${plan.pet > 0 ? `<div class="segmented-bar-piece" style="width:${pPct}%; background:var(--planner-pet);"></div>` : ""}
+        </div>
+        <div style="display:flex; flex-direction:column; gap:5px; font-size:12px; margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:#8FA3C8;"><span style="color:var(--accent);">●</span> Продукти (${plan.trips} з ${plan.maxTrips} походів)</span>
+            <b>${formatMoney(plan.groceries)}</b>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:#8FA3C8;"><span style="color:var(--planner-extra);">●</span> ${escapeHtml(p.extraLabel || "Додаткові")}</span>
+            <b>${formatMoney(plan.extra)}</b>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:#8FA3C8;"><span style="color:var(--planner-pet);">●</span> ${escapeHtml(p.petLabel || "Улюбленець")}</span>
+            <b>${formatMoney(plan.pet)}</b>
+          </div>
+        </div>
+        <div class="cal-grid">${calCells}</div>
+      `;
+    }
+
+    function renderWalletAndSettings() {
+      const baseUrl = window.location.origin === "null" || window.location.protocol === "file:"
+        ? "https://6karai9.github.io/budget_wallet_pwa/index.html"
+        : (window.location.origin + window.location.pathname);
+
+      document.getElementById("shortcutUrlBox").textContent = `${baseUrl}?wallet_amount=`;
+      document.getElementById("shortcutVisualBase").textContent = baseUrl;
+
+      // Rules
+      const rulesEl = document.getElementById("rulesList");
+      rulesEl.innerHTML = state.walletRules.map(r => {
+        const cat = state.categories.find(c => c.key === r.categoryKey);
+        const isPersonal = !String(r.id).startsWith("ua_");
+        return `
+          <div class="tx-item">
+            <div style="flex:1; min-width:200px;">
+              <div style="font-size:13px; font-weight:600;">
+                ${isPersonal ? '<span class="badge badge-wallet" style="margin-right:6px;">Мій ФОП / Правило</span>' : ''}
+                ${escapeHtml(r.keywords.slice(0, 18).join(", "))}${r.keywords.length > 18 ? ` ... (+${r.keywords.length - 18})` : ""}
+              </div>
+              <div class="tx-meta">→ Категорія: <b style="color:${cat?.color || '#fff'};">${escapeHtml(cat?.label || r.categoryKey)}</b></div>
+            </div>
+            <button class="btn btn-danger" style="padding:6px 10px;" onclick="deleteRule('${r.id}')">✕</button>
+          </div>
+        `;
+      }).join("");
+
+      // Transactions with one-tap Reassign + Remember ФОП button
+      const txEl = document.getElementById("txList");
+      if (state.transactions.length === 0) {
+        txEl.innerHTML = `<div style="font-size:13px; color:var(--text-muted);">Операцій поки немає.</div>`;
+      } else {
+        txEl.innerHTML = state.transactions.slice(0, 50).map(tx => {
+          const cat = state.categories.find(c => c.key === tx.categoryKey);
+          const isOther = tx.categoryKey === "custom";
+          const d = new Date(tx.date);
+          const dateStr = d.toLocaleDateString("uk-UA", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+          return `
+            <div class="tx-item ${isOther ? 'uncategorized' : ''}">
+              <div style="min-width: 170px; flex: 1;">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span style="font-size:14px; font-weight:600;">${escapeHtml(tx.merchant)}</span>
+                  <span class="badge ${tx.source === 'wallet' ? 'badge-wallet' : 'badge-manual'}">${tx.source === 'wallet' ? 'Гаманець' : 'Вручну'}</span>
+                </div>
+                <div class="tx-meta">
+                  <span style="color:${cat?.color || '#fff'}; font-weight:600;">● ${escapeHtml(cat?.label || "Інше")}</span> • ${dateStr}
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span style="font-weight:700; font-size:14px;">${formatMoney(tx.amountCents)}</span>
+                <button class="btn ${isOther ? 'btn-warn' : ''}" style="padding:6px 10px; font-size:12px;" onclick="openReassignModal('${tx.id}')">
+                  ⇄ Категорія
+                </button>
+                <button class="btn btn-danger" style="padding:5px 9px;" title="Скасувати операцію" onclick="undoTransaction('${tx.id}')">↩</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      if (document.activeElement?.id !== "setCurrency") document.getElementById("setCurrency").value = state.currency;
+      if (document.activeElement?.id !== "setWarnPercent") document.getElementById("setWarnPercent").value = state.warnPercent;
+
+      const fbSelect = document.getElementById("setFallbackCat");
+      fbSelect.innerHTML = state.categories.map(c =>
+        `<option value="${c.key}" ${c.key === state.fallbackCategoryKey ? 'selected' : ''}>${escapeHtml(c.label)}</option>`
+      ).join("");
+
+      document.querySelectorAll(".curr-label").forEach(el => el.textContent = state.currency);
+    }
+
+    function renderAll() {
+      renderWidget();
+      renderUncategorizedBanner();
+      renderCategories();
+      renderPlanner();
+      renderWalletAndSettings();
+    }
+
+    // =========================================================================
+    // 7. USER INTERACTIONS & MODALS
+    // =========================================================================
+    function switchTab(tab) {
+      const titles = {
+        dashboard: "Бюджет і Витрати",
+        planner: "Планувальник покупок",
+        wallet: "Інтеграція «Гаманець»",
+        settings: "Налаштування"
+      };
+      document.getElementById("pageTitle").textContent = titles[tab] || "Бюджет";
+      ["dashboard", "planner", "wallet", "settings"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+        document.getElementById(`nav-${t}`).classList.toggle("active", t === tab);
+      });
+    }
+
+    function setWidgetSize(size) {
+      state.widgetFamily = size;
+      document.getElementById("wSizeMedium").classList.toggle("active", size === "medium");
+      document.getElementById("wSizeLarge").classList.toggle("active", size === "large");
+      saveState();
+      renderWidget();
+    }
+
+    function openCategoryModal(key) {
+      editingCategoryKey = key;
+      const modal = document.getElementById("categoryModal");
+      const isNew = key === null;
+      const cat = isNew ? null : state.categories.find(c => c.key === key);
+
+      document.getElementById("catModalTitle").textContent = isNew ? "Нова категорія" : cat.label;
+      document.getElementById("catExpenseGroup").classList.toggle("hidden", isNew);
+      document.getElementById("catMerchantGroup").classList.toggle("hidden", isNew);
+      document.getElementById("catDeleteBtn").classList.toggle("hidden", isNew || state.categories.length <= 1);
+
+      document.getElementById("catExpenseInput").value = "";
+      document.getElementById("catMerchantInput").value = "";
+      document.getElementById("catLabelInput").value = isNew ? "" : cat.label;
+      document.getElementById("catLimitInput").value = isNew ? "" : centsToInput(cat.limit);
+      document.getElementById("catColorInput").value = isNew ? "#5EE0C1" : cat.color;
+
+      modal.classList.add("open");
+      setTimeout(() => {
+        document.getElementById(isNew ? "catLabelInput" : "catExpenseInput").focus();
+      }, 60);
+    }
+
+    function saveCategoryModal() {
+      const label = document.getElementById("catLabelInput").value.trim();
+      if (!label) {
+        showToast("Введіть назву категорії");
+        return;
+      }
+      const limitParsed = parseAmountToCents(document.getElementById("catLimitInput").value, false);
+      if (limitParsed === null) {
+        showToast("Некоректний ліміт");
+        return;
+      }
+      const color = document.getElementById("catColorInput").value;
+
+      if (editingCategoryKey === null) {
+        const newKey = "cat_" + Date.now();
+        state.categories.push({
+          key: newKey,
+          label,
+          color,
+          spent: 0,
+          limit: limitParsed
+        });
+      } else {
+        const cat = state.categories.find(c => c.key === editingCategoryKey);
+        if (!cat) return;
+        const delta = parseAmountToCents(document.getElementById("catExpenseInput").value, true);
+        if (delta === null) {
+          showToast("Некоректна сума витрати");
+          return;
+        }
+        if (cat.spent + delta < 0) {
+          showToast("Витрати в категорії не можуть бути меншими за нуль");
+          return;
+        }
+        cat.label = label;
+        cat.limit = limitParsed;
+        cat.color = color;
+        if (delta !== 0) {
+          cat.spent += delta;
+          const note = document.getElementById("catMerchantInput").value.trim() || cat.label;
+          state.transactions.unshift({
+            id: "tx_" + Date.now(),
+            date: new Date().toISOString(),
+            merchant: note,
+            categoryKey: cat.key,
+            amountCents: delta,
+            source: "manual"
+          });
+        }
+      }
+
+      saveState();
+      closeModals();
+      renderAll();
+      showToast("Збережено");
+    }
+
+    function deleteCurrentCategory() {
+      if (!editingCategoryKey || state.categories.length <= 1) return;
+      state.categories = state.categories.filter(c => c.key !== editingCategoryKey);
+      saveState();
+      closeModals();
+      renderAll();
+      showToast("Категорію видалено");
+    }
+
+    function openBudgetModal() {
+      document.getElementById("mainBudgetInput").value = centsToInput(state.totalBudgetCents);
+      document.getElementById("budgetModal").classList.add("open");
+    }
+
+    function saveBudgetModal() {
+      const parsed = parseAmountToCents(document.getElementById("mainBudgetInput").value, false);
+      if (parsed === null) {
+        showToast("Введіть коректне число");
+        return;
+      }
+      state.totalBudgetCents = parsed;
+      saveState();
+      closeModals();
+      renderAll();
+      showToast("Бюджет оновлено");
+    }
+
+    function openClearModal() {
+      document.getElementById("clearModal").classList.add("open");
+    }
+
+    function clearSpentOnly() {
+      state.categories.forEach(c => c.spent = 0);
+      state.transactions = [];
+      saveState();
+      closeModals();
+      renderAll();
+      showToast("Витрати скинуто, ліміти та вивчені ФОП збережено");
+    }
+
+    function clearSpentAndLimits() {
+      state.categories.forEach(c => { c.spent = 0; c.limit = 0; });
+      state.transactions = [];
+      saveState();
+      closeModals();
+      renderAll();
+      showToast("Витрати та ліміти очищено");
+    }
+
+    function closeModals() {
+      document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+    }
+
+    function savePlannerInputs() {
+      const p = state.planner;
+      const b = parseAmountToCents(document.getElementById("plBudget").value, false);
+      const c = parseAmountToCents(document.getElementById("plTripCost").value, false);
+      if (b !== null) p.budgetCents = b;
+      if (c !== null) p.costPerTripCents = c;
+
+      const w = parseInt(document.getElementById("plWeeks").value, 10);
+      if (w >= 1 && w <= 6) p.weeks = w;
+
+      const m = document.getElementById("plMonth").value;
+      if (m) p.monthStr = m;
+
+      p.petLabel = document.getElementById("plPetLabel").value;
+      const pct = parseInt(document.getElementById("plPetPercent").value, 10);
+      if (!isNaN(pct) && pct >= 0 && pct <= 100) p.petPercent = pct;
+
+      p.extraLabel = document.getElementById("plExtraLabel").value;
+      saveState();
+      renderPlanner();
+    }
+
+    function togglePlannerWeekday(jsDay) {
+      const arr = state.planner.tripWeekdays;
+      const idx = arr.indexOf(jsDay);
+      if (idx >= 0) {
+        arr.splice(idx, 1);
+      } else {
+        arr.push(jsDay);
+        const order = [1, 2, 3, 4, 5, 6, 0];
+        arr.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+      }
+      saveState();
+      renderPlanner();
+    }
+
+    function syncPlannerWithMainBudget() {
+      if (state.totalBudgetCents > 0) {
+        state.planner.budgetCents = state.totalBudgetCents;
+        saveState();
+        renderPlanner();
+        showToast("Бюджет перенесено в планувальник");
+      } else {
+        showToast("Спочатку задайте загальний бюджет");
+      }
+    }
+
+    function openRuleModal() {
+      document.getElementById("ruleKeywordsInput").value = "";
+      document.getElementById("ruleCatSelect").innerHTML = state.categories.map(c =>
+        `<option value="${c.key}">${escapeHtml(c.label)}</option>`
+      ).join("");
+      document.getElementById("ruleModal").classList.add("open");
+    }
+
+    function saveRuleModal() {
+      const raw = document.getElementById("ruleKeywordsInput").value;
+      const keywords = raw.split(",").map(s => normalizeMerchantText(s)).filter(Boolean);
+      if (keywords.length === 0) {
+        showToast("Введіть хоча б одне ключове слово");
+        return;
+      }
+      const categoryKey = document.getElementById("ruleCatSelect").value;
+      state.walletRules.unshift({
+        id: "fop_" + Date.now(),
+        keywords,
+        categoryKey
+      });
+      saveState();
+      closeModals();
+      renderWalletAndSettings();
+      showToast("Правило додано з найвищим пріоритетом");
+    }
+
+    function deleteRule(id) {
+      state.walletRules = state.walletRules.filter(r => r.id !== id);
+      saveState();
+      renderWalletAndSettings();
+    }
+
+    function undoTransaction(id) {
+      const idx = state.transactions.findIndex(t => t.id === id);
+      if (idx === -1) return;
+      const tx = state.transactions[idx];
+      const cat = state.categories.find(c => c.key === tx.categoryKey);
+      if (cat) {
+        cat.spent = Math.max(0, cat.spent - tx.amountCents);
+      }
+      state.transactions.splice(idx, 1);
+      saveState();
+      renderAll();
+      showToast("Операцію скасовано");
+    }
+
+    function copyShortcutBaseUrl() {
+      const text = document.getElementById("shortcutUrlBox").textContent;
+      navigator.clipboard?.writeText(text);
+      showToast("Чисту базу URL скопійовано");
+    }
+
+    function saveGeneralSettings() {
+      const curr = document.getElementById("setCurrency").value.trim();
+      if (curr) state.currency = curr;
+      const warn = parseInt(document.getElementById("setWarnPercent").value, 10);
+      if (!isNaN(warn) && warn >= 50 && warn <= 100) state.warnPercent = warn;
+      state.fallbackCategoryKey = document.getElementById("setFallbackCat").value;
+      saveState();
+      renderAll();
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `budget_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!Array.isArray(imported.categories)) throw new Error("Invalid format");
+          state = { ...createDefaultState(), ...imported };
+          saveState();
+          renderAll();
+          showToast("Бекап успішно відновлено");
+        } catch (_) {
+          showToast("Помилка читання JSON-файлу");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function factoryReset() {
+      if (!confirm("Скинути всі налаштування, категорії та витрати до початкових?")) return;
+      state = createDefaultState();
+      saveState();
+      renderAll();
+      showToast("Відновлено початкові налаштування");
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
+    document.getElementById("wSizeMedium").classList.toggle("active", state.widgetFamily === "medium");
+    document.getElementById("wSizeLarge").classList.toggle("active", state.widgetFamily === "large");
+    renderAll();
+    checkUrlWalletTrigger();
+  </script>
+</body>
+</html>
